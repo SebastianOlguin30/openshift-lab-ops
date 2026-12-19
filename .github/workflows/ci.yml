@@ -1,0 +1,28 @@
+name: CI - Bash Ops Validation
+
+on:
+  push:
+    branches: [ "main", "develop" ]
+  pull_request:
+    branches: [ "main", "develop" ]
+
+jobs:
+  lint-and-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Validar permisos de ejecución
+        run: |
+          test -x status-check.sh
+          test -x reset-demos.sh
+
+      - name: Validar sintaxis Bash (bash -n)
+        run: |
+          bash -n lib/common.sh
+          bash -n status-check.sh
+          bash -n reset-demos.sh
+
+      - name: Análisis estático con ShellCheck
+        run: shellcheck -x -S warning lib/common.sh status-check.sh reset-demos.sh
